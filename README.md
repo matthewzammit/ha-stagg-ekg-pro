@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/banner-dark.png">
-  <img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/banner-light.png" alt="ha-stagg-ekg-pro: your Stagg EKG Pro in Home Assistant. Water at 94° from your dashboard, your phone or a morning routine." width="100%">
+  <img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/banner-light.png" alt="ha-stagg-ekg-pro: your Stagg EKG Pro in Home Assistant. Heat your kettle from your dashboard, your phone or a morning routine." width="100%">
 </picture>
 
 # Fellow Stagg EKG Pro for Home Assistant
