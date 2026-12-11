@@ -26,7 +26,7 @@ PLATFORMS: list[Platform] = [
 ]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-VERSION = "0.1.0"  # keep in step with manifest.json; used to refresh browsers' cached cards
+VERSION = "0.2.0"  # keep in step with manifest.json; used to refresh browsers' cached cards
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:

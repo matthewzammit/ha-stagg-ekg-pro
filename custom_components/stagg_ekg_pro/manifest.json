@@ -10,6 +10,6 @@
   "issue_tracker": "https://github.com/matthewzammit/ha-stagg-ekg-pro/issues",
   "loggers": ["stagg_ekg_pro"],
   "requirements": ["stagg-ekg-pro==0.1.2"],
-  "version": "0.1.0",
+  "version": "0.2.0",
   "zeroconf": ["_ekg._tcp.local."]
 }
