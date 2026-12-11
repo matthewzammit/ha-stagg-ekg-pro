@@ -1,17 +1,24 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/banner-dark.png">
+  <img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/banner-light.png" alt="ha-stagg-ekg-pro: your Stagg EKG Pro in Home Assistant. Water at 94° from your dashboard, your phone or a morning routine." width="100%">
+</picture>
+
 # Fellow Stagg EKG Pro for Home Assistant
 
 **Control your Fellow Stagg EKG Pro from Home Assistant, over your own Wi-Fi.**
 
-Heat to the exact degree from a dashboard, an automation or your voice assistant, and see the water
-temperature live. Home Assistant finds the kettle on your network by itself, and two dashboard cards
-come with it: one that looks like the kettle's own screen, and one with every control.
+Heat to the exact degree from a dashboard, your phone, an automation or a voice assistant, and watch
+the water temperature live. Home Assistant finds the kettle on your network by itself, and three
+dashboard cards come with it: the kettle's own screen, a brew card for a tablet or phone, and one
+with every setting.
 
-Built on [stagg-ekg-pro](https://github.com/matthewzammit/stagg-ekg-pro), so every heat has the same
-safety checks: it won't heat the kettle off its base, it switches it off if someone lifts it or it
-runs dry, and it won't try again after running dry until the kettle has been lifted to refill.
+This is the Home Assistant side of [stagg-ekg-pro](https://github.com/matthewzammit/stagg-ekg-pro),
+our Python library for the kettle, so every heat gets the same safety checks: it won't heat the
+kettle off its base, it switches it off if someone lifts it or it runs dry, and it won't try again
+after running dry until the kettle has been lifted to refill. Not using Home Assistant? The library
+also works from the command line, from Python and from Claude Desktop.
 
-Not using Home Assistant? The [stagg-ekg-pro](https://github.com/matthewzammit/stagg-ekg-pro) library
-also works from the command line, from Python, and from Claude Desktop.
+<img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/screenshots/dashboard.png" alt="A Home Assistant dashboard with the brew card heating to 94 °C, the card with every setting, a water temperature graph and the round screen card" width="100%">
 
 > Not affiliated with or endorsed by Fellow Industries. It uses commands Fellow doesn't publish, so
 > a firmware update could break it. Tested on a Stagg EKG Pro with firmware 1.2.28 (1.2.26 or newer
@@ -47,22 +54,67 @@ in your router is a good idea, although Home Assistant follows the kettle if its
 
 Every setting is read back from the kettle to confirm it took.
 
+<img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/screenshots/device.png" alt="The kettle's device page in Home Assistant: controls, sensors, settings and recent activity" width="100%">
+
 ## Dashboard cards
 
-Both cards load automatically: there's nothing to add under dashboard resources. Find them in the
-card picker under **Stagg EKG Pro**, or add them in YAML:
+All three cards load automatically: there's nothing to add under dashboard resources. Find them in
+the card picker under **Stagg EKG Pro**, and set them up there, or add them in YAML.
+
+<table>
+  <tr>
+    <td width="38%"><img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/screenshots/card-brew.png" alt="Brew card heating to 94 °C, with presets for AeroPress, French press, pour-over and boil"></td>
+    <td width="24%"><img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/screenshots/card-screen.png" alt="The round screen card, holding at 100 °C"></td>
+    <td width="38%"><img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/screenshots/card-all.png" alt="The card with every setting: hold, pre-boil, chime, units, clock, altitude and language"></td>
+  </tr>
+  <tr>
+    <td><b>Brew</b>: a big screen, your favourite temperatures and one button</td>
+    <td><b>Screen</b>: the kettle's round screen and a power button</td>
+    <td><b>Everything</b>: target, heating and every kettle setting</td>
+  </tr>
+</table>
 
 ```yaml
-type: custom:stagg-ekg-pro-display-card   # the kettle's round screen and a power button
+type: custom:stagg-ekg-pro-brew-card
+entity: water_heater.stagg_ekg_pro
+presets: 85 AeroPress, 90 French press, 94 Pour-over, 100 Boil   # optional
+```
+
+```yaml
+type: custom:stagg-ekg-pro-display-card
 entity: water_heater.stagg_ekg_pro
 ```
 
 ```yaml
-type: custom:stagg-ekg-pro-card           # temperature, target, heating, and every setting
+type: custom:stagg-ekg-pro-card
 entity: water_heater.stagg_ekg_pro
 ```
 
-Tap the round screen for Home Assistant's own controls and history.
+Tap a preset to set the target, then press **Heat**. Tap the round screen on any card for Home
+Assistant's own controls and history.
+
+### On a tablet or phone
+
+The brew card is made for a tablet on the kitchen wall or the Home Assistant app on your phone.
+Everything scales to the space it's given.
+
+<table>
+  <tr>
+    <td width="70%"><img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/screenshots/tablet.png" alt="A tablet dashboard: the brew card holding at 94 °C next to a water temperature graph, keep-warm time, pre-boil and last heat"></td>
+    <td width="30%"><img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/screenshots/phone.png" alt="The brew card in the Home Assistant app on a phone, heating to 94 °C"></td>
+  </tr>
+</table>
+
+### Make it yours
+
+<img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/screenshots/card-brew-colour.png" alt="The brew card in green, heating to 100 °C" width="260" align="right">
+
+- **Temperatures:** as many as you like, each with an optional name, like `94 Pour-over`. In
+  °F if Home Assistant uses °F. Without any, the brew card offers 85, 90, 94 and 100 °C.
+- **Colour:** type a hex colour in the card editor, or set `color: "#4caf50"` in YAML. The default
+  is `#ff5a36`. To change it on every card at once, set `stagg-ekg-pro-color` in your theme.
+
+<br clear="right">
 
 ## Automations
 

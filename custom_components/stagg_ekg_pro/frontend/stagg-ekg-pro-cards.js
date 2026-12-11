@@ -2,6 +2,7 @@
  * Dashboard cards for the Fellow Stagg EKG Pro integration.
  *
  *   type: custom:stagg-ekg-pro-display-card   # the kettle's round screen, with a power button
+ *   type: custom:stagg-ekg-pro-brew-card      # big screen, favourite temperatures, one button (tablets)
  *   type: custom:stagg-ekg-pro-card           # every control and reading
  *   entity: water_heater.stagg_ekg_pro
  *
@@ -59,6 +60,22 @@ function fmt(value, digits = 0) {
   return typeof value === "number" && !Number.isNaN(value) ? value.toFixed(digits) : "--";
 }
 
+const DEFAULT_COLOR = "#ff5a36";
+
+/** A colour from the card editor or YAML: hex with or without "#", [r, g, b], or any CSS colour. */
+function cssColor(value) {
+  if (Array.isArray(value)) return `rgb(${value.join(",")})`;
+  const text = String(value ?? "").trim();
+  if (!text) return "";
+  return /^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(text) ? `#${text}` : text;
+}
+
+const FIELD_LABELS = {
+  color: `Heating colour, as hex (default ${DEFAULT_COLOR})`,
+  presets: "Temperatures, separated by commas. A name after each is optional, like: 94 Pour-over",
+};
+const labelFor = (field) => FIELD_LABELS[field.name];
+
 function escapeHtml(text) {
   return String(text ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
@@ -77,13 +94,20 @@ class KettleCardBase extends HTMLElement {
           required: true,
           selector: { entity: { domain: "water_heater", integration: DOMAIN } },
         },
+        { name: "color", selector: { text: {} } },
       ],
+      computeLabel: labelFor,
     };
   }
 
   setConfig(config) {
     if (!config?.entity) throw new Error("Set entity: to your kettle (water_heater.…)");
     this._config = config;
+    // The heating colour: from the card editor ([r, g, b]) or YAML (any CSS colour). A theme can set
+    // --stagg-ekg-pro-color for every card at once.
+    const color = cssColor(config.color);
+    if (color) this.style.setProperty("--stagg-ekg-pro-color", color);
+    else this.style.removeProperty("--stagg-ekg-pro-color");
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
       // Don't redraw under someone who is choosing an option or typing; catch up when they leave.
@@ -169,7 +193,7 @@ class KettleCardBase extends HTMLElement {
         : 0;
     const arc = active ? (hot ? "var(--kettle-hold)" : "var(--kettle-heat)") : "var(--kettle-idle)";
     return `
-      <div class="screen" style="--size:${size}px" title="${escapeHtml(label)}">
+      <div class="screen" style="--size:${typeof size === "number" ? `${size}px` : size}" title="${escapeHtml(label)}">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="46" class="track"/>
           <circle cx="50" cy="50" r="46" class="arc" style="stroke:${arc};stroke-dasharray:${
@@ -196,15 +220,15 @@ const BASE_STYLE = `
   :host {
     --kettle-screen: #0b0b0b;
     --kettle-track: #262626;
-    --kettle-heat: #ff5a36;
+    --kettle-heat: var(--stagg-ekg-pro-color, #ff5a36); /* DEFAULT_COLOR */
     --kettle-hold: #e5e5e5;
     --kettle-idle: #3a3a3a;
   }
   ha-card { padding: 16px; }
   .screen {
-    position: relative; width: var(--size); height: var(--size); border-radius: 50%;
+    position: relative; width: var(--size); aspect-ratio: 1; border-radius: 50%;
     background: var(--kettle-screen); box-shadow: inset 0 0 0 1px #1f1f1f; cursor: pointer;
-    flex: none;
+    flex: none; container-type: inline-size;
   }
   .screen svg { position: absolute; inset: 0; transform: rotate(-90deg); }
   .screen .track { fill: none; stroke: var(--kettle-track); stroke-width: 3; }
@@ -213,11 +237,11 @@ const BASE_STYLE = `
     position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
     justify-content: center; color: #f5f5f5; font-family: var(--ha-font-family-body, inherit);
   }
-  .target { font-size: calc(var(--size) * .085); color: #a3a3a3; }
-  .current { font-size: calc(var(--size) * .3); font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+  .target { font-size: 8.5cqw; color: #a3a3a3; }
+  .current { font-size: 30cqw; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
   .current span { font-size: .45em; vertical-align: top; margin-left: .04em; }
   .label {
-    margin-top: calc(var(--size) * .03); font-size: calc(var(--size) * .065); color: #a3a3a3;
+    margin-top: 3cqw; font-size: 6.5cqw; color: #a3a3a3;
     text-transform: uppercase; letter-spacing: .12em;
   }
   button {
@@ -247,7 +271,7 @@ class StaggKettleDisplayCard extends KettleCardBase {
         .power { padding: 10px; }
       </style>
       <ha-card>
-        ${this._screen(this._config.size || 180)}
+        ${this._screen(this._config.size || "min(100%, 180px)")}
         ${this._powerButton(false)}
       </ha-card>`;
     this.shadowRoot.querySelector(".screen").addEventListener("click", () => this._moreInfo());
@@ -310,10 +334,10 @@ class StaggKettleCard extends KettleCardBase {
           font-size: .8em; padding: 2px 8px; border-radius: 999px;
           background: var(--secondary-background-color); color: var(--secondary-text-color);
         }
-        .chip.warn { background: rgba(255, 90, 54, .15); color: var(--kettle-heat); }
-        .target-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+        .chip.warn { background: color-mix(in srgb, var(--kettle-heat) 15%, transparent); color: var(--kettle-heat); }
+        .target-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
         .target-row button:not(.power) { width: 34px; height: 34px; padding: 0; font-size: 1.2em; }
-        .target-row .power { margin-left: 8px; }
+        .target-row .power { margin-left: 4px; }
         .target-row .value { min-width: 64px; text-align: center; font-size: 1.15em; }
         .settings {
           display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 14px;
@@ -337,7 +361,7 @@ class StaggKettleCard extends KettleCardBase {
             <h2>${escapeHtml(title)}</h2>
             <div class="chips">
               ${this._state("on_base")?.state === "off" ? `<span class="chip warn">Off its base</span>` : ""}
-              ${water ? `<span class="chip ${water.state === "likely_empty" ? "warn" : ""}">${
+              ${water && water.state !== "unknown" ? `<span class="chip ${water.state === "likely_empty" ? "warn" : ""}">${
                 WATER_LABELS[water.state] || water.state
               }</span>` : ""}
             </div>
@@ -412,8 +436,111 @@ class StaggKettleCard extends KettleCardBase {
   }
 }
 
+/* ---------------------------------------------------------------------------------------------- */
+
+const DEFAULT_PRESETS = { "°C": [85, 90, 94, 100], "°F": [185, 194, 201, 212] };
+
+/** Presets from YAML (a list) or the visual editor (text like "85, 90, 94 Pour-over, 100"). */
+function parsePresets(raw, unit) {
+  const items = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(",") : null;
+  const parsed = (items || [])
+    .map((item) => {
+      if (typeof item === "number") return { temperature: item };
+      if (item && typeof item === "object") return { temperature: Number(item.temperature), name: item.name };
+      const match = String(item).trim().match(/^(\d+(?:\.\d+)?)\s*°?\s*(.*)$/);
+      return match ? { temperature: Number(match[1]), name: match[2] || undefined } : null;
+    })
+    .filter((p) => p && Number.isFinite(p.temperature));
+  return parsed.length ? parsed : (DEFAULT_PRESETS[unit] || DEFAULT_PRESETS["°C"]).map((t) => ({ temperature: t }));
+}
+
+class StaggKettleBrewCard extends KettleCardBase {
+  static getConfigForm() {
+    return {
+      schema: [...super.getConfigForm().schema, { name: "presets", selector: { text: {} } }],
+      computeLabel: labelFor,
+    };
+  }
+
+  getCardSize() {
+    return 7;
+  }
+
+  getGridOptions() {
+    return { columns: 12, min_columns: 6 };
+  }
+
+  _render() {
+    if (!this.shadowRoot || !this._config) return;
+    const kettle = this._state("kettle");
+    const water = this._state("water");
+    const onBase = this._state("on_base")?.state !== "off";
+    const active = kettle?.state === "heat";
+    const target = kettle?.attributes.temperature;
+    const presets = parsePresets(this._config.presets, this._unit);
+    const message = this._state("last_heat")?.attributes.message;
+    const warning = !kettle
+      ? ""
+      : !onBase
+        ? "Off its base"
+        : water?.state === "likely_empty"
+          ? "Likely empty: refill and lift it once"
+          : "";
+
+    this.shadowRoot.innerHTML = `
+      <style>${BASE_STYLE}
+        ha-card { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px; }
+        .presets { display: grid; grid-template-columns: repeat(${Math.min(presets.length, 4)}, 1fr);
+          gap: 8px; width: 100%; }
+        .preset { padding: 12px 4px; border-radius: 14px; display: flex; flex-direction: column;
+          align-items: center; gap: 2px; font-size: 1.35em; font-weight: 400; }
+        .preset small { font-size: .55em; color: var(--secondary-text-color); white-space: nowrap;
+          overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .preset.selected { border-color: var(--primary-text-color); box-shadow: inset 0 0 0 1px var(--primary-text-color); }
+        .go { width: 100%; justify-content: center; padding: 16px; font-size: 1.15em; border-radius: 16px; }
+        .go ha-icon { --mdc-icon-size: 22px; }
+        .note { color: var(--secondary-text-color); font-size: .9em; text-align: center; }
+        .note.warn { color: var(--kettle-heat); }
+      </style>
+      <ha-card>
+        ${this._screen(this._config.size || "min(100%, 300px)")}
+        <div class="presets">
+          ${presets
+            .map(
+              (p, i) => `<button class="preset ${p.temperature === target ? "selected" : ""}" data-preset="${i}"
+                aria-pressed="${p.temperature === target}">
+                ${escapeHtml(fmt(p.temperature, p.temperature % 1 ? 1 : 0))}°
+                ${p.name ? `<small>${escapeHtml(p.name)}</small>` : ""}
+              </button>`
+            )
+            .join("")}
+        </div>
+        <button class="power go ${active ? "on" : ""}" id="power" aria-pressed="${active}">
+          <ha-icon icon="mdi:power"></ha-icon>
+          <span>${active ? "Switch off" : `Heat to ${escapeHtml(fmt(target, target % 1 ? 1 : 0))}°`}</span>
+        </button>
+        ${warning || message ? `<div class="note ${warning ? "warn" : ""}">${escapeHtml(warning || message)}</div>` : ""}
+      </ha-card>`;
+
+    const root = this.shadowRoot;
+    root.querySelector(".screen").addEventListener("click", () => this._moreInfo());
+    root.getElementById("power").addEventListener("click", () => this._togglePower());
+    root.querySelectorAll("[data-preset]").forEach((el) =>
+      el.addEventListener("click", () =>
+        this._call("water_heater", "set_temperature", {
+          entity_id: this._config.entity,
+          temperature: presets[Number(el.dataset.preset)].temperature,
+        })
+      )
+    );
+  }
+}
+
 if (!customElements.get("stagg-ekg-pro-display-card")) {
   customElements.define("stagg-ekg-pro-display-card", StaggKettleDisplayCard);
+}
+if (!customElements.get("stagg-ekg-pro-brew-card")) {
+  customElements.define("stagg-ekg-pro-brew-card", StaggKettleBrewCard);
 }
 if (!customElements.get("stagg-ekg-pro-card")) {
   customElements.define("stagg-ekg-pro-card", StaggKettleCard);
@@ -425,6 +552,11 @@ for (const card of [
     type: "stagg-ekg-pro-display-card",
     name: "Stagg EKG Pro: kettle screen",
     description: "The kettle's round screen and a power button.",
+  },
+  {
+    type: "stagg-ekg-pro-brew-card",
+    name: "Stagg EKG Pro: brew",
+    description: "A big screen, your favourite temperatures and one button. Made for a tablet.",
   },
   {
     type: "stagg-ekg-pro-card",
