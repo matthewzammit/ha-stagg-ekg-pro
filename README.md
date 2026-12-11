@@ -20,8 +20,10 @@ also works from the command line, from Python and from Claude Desktop.
 
 <img src="https://raw.githubusercontent.com/matthewzammit/ha-stagg-ekg-pro/main/assets/screenshots/dashboard.png" alt="A Home Assistant dashboard with the brew card heating to 94 °C, the card with every setting, a water temperature graph and the round screen card" width="100%">
 
-> Not affiliated with or endorsed by Fellow Industries. It uses commands Fellow doesn't publish, so
-> a firmware update could break it. Tested on a Stagg EKG Pro with firmware 1.2.28 (1.2.26 or newer
+> Not affiliated with or endorsed by Fellow Industries. "Fellow", "Stagg" and "EKG" are their
+> trademarks, and the kettle photo in the header is Fellow's own product image, used only to show
+> which kettle this works with. It uses commands Fellow doesn't publish, so a firmware update could
+> break it. Tested on a Stagg EKG Pro with firmware 1.2.28 (1.2.26 or newer
 > is needed).
 
 ## Install
@@ -200,5 +202,10 @@ for the same kettle.
 
 ## License
 
-MIT. "Fellow" and "Stagg" are trademarks of Fellow Industries, used here only to say which kettle
-this works with.
+MIT, for our code and docs only.
+
+"Fellow", "Stagg" and "EKG" are trademarks of Fellow Industries, Inc. The kettle in the header
+images and the social preview is Fellow's product photo, © Fellow Industries, Inc. Both remain
+Fellow's property, are used here only to say which kettle this works with, and are not covered by
+the MIT licence. If you're from Fellow and would like anything changed, please
+[open an issue](https://github.com/matthewzammit/ha-stagg-ekg-pro/issues).
