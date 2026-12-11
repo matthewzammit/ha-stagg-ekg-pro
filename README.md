@@ -1,0 +1,149 @@
+# Fellow Stagg EKG Pro for Home Assistant
+
+**Control your Fellow Stagg EKG Pro from Home Assistant, over your own Wi-Fi.**
+
+Heat to the exact degree from a dashboard, an automation or your voice assistant, and see the water
+temperature live. Home Assistant finds the kettle on your network by itself, and two dashboard cards
+come with it: one that looks like the kettle's own screen, and one with every control.
+
+Built on [stagg-ekg-pro](https://github.com/matthewzammit/stagg-ekg-pro), so every heat has the same
+safety checks: it won't heat the kettle off its base, it switches it off if someone lifts it or it
+runs dry, and it won't try again after running dry until the kettle has been lifted to refill.
+
+> Not affiliated with or endorsed by Fellow Industries. It uses commands Fellow doesn't publish, so
+> a firmware update could break it. Tested on a Stagg EKG Pro with firmware 1.2.28 (1.2.26 or newer
+> is needed).
+
+## Install
+
+You need [HACS](https://hacs.xyz) in Home Assistant.
+
+1. In HACS, open the menu (⋮) → **Custom repositories**.
+2. Add `https://github.com/matthewzammit/ha-stagg-ekg-pro` with type **Integration**.
+3. Find **Fellow Stagg EKG Pro** in HACS, download it, then restart Home Assistant.
+4. Go to **Settings → Devices & services**. The kettle shows up under **Discovered**: press **Add**.
+   If it doesn't, press **Add integration**, search for **Fellow Stagg EKG Pro** and enter its IP
+   address.
+
+The kettle has to be on your Wi-Fi first (set up once with the Fellow app). Reserving its IP address
+in your router is a good idea, although Home Assistant follows the kettle if its address changes.
+
+## What you get
+
+| Entity | What it does |
+|---|---|
+| **Stagg EKG Pro** (water heater) | On/off and target temperature (40-100 °C). Works with voice assistants and automations. |
+| Water temperature | Live, every few seconds. Empty while the kettle is off its base. |
+| State | Off, heating, pre-boiling, holding, no water, fault, updating firmware |
+| Water | `present`, `unknown` or `likely empty`: a best guess, since the kettle has no water sensor |
+| Last heat | How the last heat started from Home Assistant ended: reached target, switched off early, safety stop, refused, lost contact |
+| On base, Heating | Yes/no |
+| Hold time, Units, Clock display, Language | Kettle settings |
+| Chime volume, Altitude, Pre-boil | Kettle settings |
+| Sync clock | Sets the kettle's clock to Home Assistant's time |
+
+Every setting is read back from the kettle to confirm it took.
+
+## Dashboard cards
+
+Both cards load automatically: there's nothing to add under dashboard resources. Find them in the
+card picker under **Stagg EKG Pro**, or add them in YAML:
+
+```yaml
+type: custom:stagg-ekg-pro-display-card   # the kettle's round screen and a power button
+entity: water_heater.stagg_ekg_pro
+```
+
+```yaml
+type: custom:stagg-ekg-pro-card           # temperature, target, heating, and every setting
+entity: water_heater.stagg_ekg_pro
+```
+
+Tap the round screen for Home Assistant's own controls and history.
+
+## Automations
+
+Every heat started from Home Assistant fires a `stagg_ekg_pro_heat_finished` event when it ends,
+with `outcome` (`reached`, `switched_off`, `stopped`, `safety_stop`, `refused`, `lost_contact` or
+`error`) and a `message`. For example, a phone notification when the water is ready:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: stagg_ekg_pro_heat_finished
+    event_data:
+      outcome: reached
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      message: "{{ trigger.event.data.message }}"
+```
+
+And one for a safety stop, so you know to refill:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: stagg_ekg_pro_heat_finished
+    event_data:
+      outcome: safety_stop
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      message: "Kettle stopped: {{ trigger.event.data.message }}"
+```
+
+## Safety
+
+Home Assistant runs all the time, so the library's watchdog watches every heat it starts, all the way
+to the target. Turning the kettle on from a voice assistant or an automation can't confirm there's
+water in it, so the protection works like this:
+
+- **Before heating:** refused if the kettle is off its base, reports no water, or ran dry last time
+  and hasn't been lifted since.
+- **While heating:** switched off if it's lifted, the kettle reports no water, or the water heats
+  faster than a kettle with water in it can (less than about 0.1 L).
+- **Heats started on the kettle itself** aren't watched by Home Assistant. The kettle's own
+  protection still applies.
+
+More in the library's [SAFETY.md](https://github.com/matthewzammit/stagg-ekg-pro/blob/main/docs/SAFETY.md).
+
+Anyone on your network can control the kettle directly: it has no password. Put it on a separate
+network for smart devices if your router supports one. See
+[SECURITY.md](https://github.com/matthewzammit/stagg-ekg-pro/blob/main/docs/SECURITY.md).
+
+## Troubleshooting
+
+- **Not discovered:** check the kettle is on the same network as Home Assistant, then add it by IP
+  address.
+- **"No kettle answered":** check it's on Wi-Fi (the Wi-Fi icon on its screen) and plugged in.
+- **Changed its IP address:** Home Assistant usually follows it. If not, open the integration's menu
+  (⋮) → **Reconfigure** and enter the new address.
+- **Debug logs:** add this to `configuration.yaml`:
+
+  ```yaml
+  logger:
+    logs:
+      custom_components.stagg_ekg_pro: debug
+      stagg_ekg_pro: debug
+  ```
+
+## Development
+
+```bash
+uv venv --python 3.14 && uv pip install pytest-homeassistant-custom-component stagg-ekg-pro ruff
+.venv/bin/pytest            # runs Home Assistant against the library's simulated kettle
+```
+
+## Credits
+
+The kettle's local protocol was worked out by the projects credited in
+[stagg-ekg-pro](https://github.com/matthewzammit/stagg-ekg-pro#credits), including
+[stagg-ekg-plus-ha](https://github.com/bramboe/stagg-ekg-plus-ha) by Bram Boersma and
+[StaggAssistant](https://github.com/fabiankirchen/staggassistant), both Home Assistant integrations
+for the same kettle.
+
+## License
+
+MIT. "Fellow" and "Stagg" are trademarks of Fellow Industries, used here only to say which kettle
+this works with.

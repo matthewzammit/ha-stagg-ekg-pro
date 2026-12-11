@@ -1,0 +1,29 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "on_base": { "default": "mdi:kettle-off-outline", "state": { "on": "mdi:kettle" } }
+    },
+    "button": { "sync_clock": { "default": "mdi:clock-check-outline" } },
+    "number": {
+      "chime_volume": { "default": "mdi:volume-high" },
+      "altitude": { "default": "mdi:image-filter-hdr" }
+    },
+    "select": {
+      "hold_time": { "default": "mdi:timer-outline" },
+      "units": { "default": "mdi:temperature-celsius" },
+      "clock_display": { "default": "mdi:clock-outline" },
+      "language": { "default": "mdi:translate" }
+    },
+    "sensor": {
+      "kettle_state": { "default": "mdi:kettle-steam" },
+      "water": {
+        "default": "mdi:water-outline",
+        "state": { "present": "mdi:water", "likely_empty": "mdi:water-off-outline" }
+      },
+      "last_heat": { "default": "mdi:history" },
+      "heater_output": { "default": "mdi:heating-coil" }
+    },
+    "switch": { "pre_boil": { "default": "mdi:kettle-steam-outline" } },
+    "water_heater": { "kettle": { "default": "mdi:kettle" } }
+  }
+}

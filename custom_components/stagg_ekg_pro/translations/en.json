@@ -1,0 +1,108 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Enter your kettle's IP address. You'll find it in your router's list of devices. Reserve it there too, so it doesn't change.",
+        "data": { "host": "IP address" },
+        "data_description": { "host": "For example 192.168.1.50. The kettle must be on your Wi-Fi (set up once with the Fellow app)." }
+      },
+      "zeroconf_confirm": {
+        "description": "Add the Fellow Stagg EKG Pro at {host} (firmware {firmware})?"
+      },
+      "reconfigure": {
+        "description": "Change the kettle's IP address.",
+        "data": { "host": "IP address" }
+      }
+    },
+    "error": {
+      "cannot_connect": "No kettle answered at that address. Check it's on your Wi-Fi and plugged in.",
+      "unsupported_firmware": "This kettle's firmware is too old. Update it with the Fellow app (1.2.26 or newer is needed)."
+    },
+    "abort": {
+      "already_configured": "This kettle is already set up.",
+      "cannot_connect": "The kettle stopped answering.",
+      "not_supported": "This device isn't a Stagg EKG Pro.",
+      "reconfigure_successful": "The kettle's address has been updated."
+    }
+  },
+  "entity": {
+    "water_heater": {
+      "kettle": { "state": { "off": "Off", "heat": "Heating" } }
+    },
+    "sensor": {
+      "water_temperature": { "name": "Water temperature" },
+      "kettle_state": {
+        "name": "State",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "heating": "Heating",
+          "pre_boil": "Pre-boiling",
+          "holding": "Holding",
+          "no_water": "No water",
+          "fault": "Fault",
+          "updating": "Updating firmware",
+          "unknown": "Unknown"
+        }
+      },
+      "water": {
+        "name": "Water",
+        "state": { "present": "Present", "unknown": "Unknown", "likely_empty": "Likely empty" }
+      },
+      "last_heat": {
+        "name": "Last heat",
+        "state": {
+          "none": "None yet",
+          "heating": "Heating",
+          "reached": "Reached target",
+          "switched_off": "Switched off early",
+          "stopped": "Stopped",
+          "safety_stop": "Safety stop",
+          "refused": "Refused",
+          "lost_contact": "Lost contact",
+          "error": "Error"
+        }
+      },
+      "heater_output": { "name": "Heater output" }
+    },
+    "binary_sensor": {
+      "on_base": { "name": "On base" },
+      "heating": { "name": "Heating" }
+    },
+    "select": {
+      "hold_time": {
+        "name": "Hold time",
+        "state": { "0": "Off", "15": "15 minutes", "30": "30 minutes", "45": "45 minutes", "60": "60 minutes" }
+      },
+      "units": { "name": "Units", "state": { "celsius": "°C", "fahrenheit": "°F" } },
+      "clock_display": {
+        "name": "Clock display",
+        "state": { "off": "Off", "digital": "Digital", "analog": "Analogue" }
+      },
+      "language": {
+        "name": "Language",
+        "state": {
+          "english": "English",
+          "french": "French",
+          "spanish": "Spanish",
+          "chinese_simplified": "Chinese (simplified)",
+          "chinese_traditional": "Chinese (traditional)"
+        }
+      }
+    },
+    "number": {
+      "chime_volume": { "name": "Chime volume" },
+      "altitude": { "name": "Altitude" }
+    },
+    "switch": { "pre_boil": { "name": "Pre-boil" } },
+    "button": { "sync_clock": { "name": "Sync clock" } }
+  },
+  "exceptions": {
+    "heat_refused": { "message": "The kettle didn't start heating: {reason}" },
+    "heat_failed": { "message": "Heating couldn't start: {reason}" },
+    "refused": { "message": "Not allowed: {reason}" },
+    "unconfirmed": { "message": "The kettle didn't confirm the change: {reason}" },
+    "command_failed": { "message": "The kettle didn't respond: {reason}" }
+  }
+}
