@@ -10,6 +10,9 @@ Built on [stagg-ekg-pro](https://github.com/matthewzammit/stagg-ekg-pro), so eve
 safety checks: it won't heat the kettle off its base, it switches it off if someone lifts it or it
 runs dry, and it won't try again after running dry until the kettle has been lifted to refill.
 
+Not using Home Assistant? The [stagg-ekg-pro](https://github.com/matthewzammit/stagg-ekg-pro) library
+also works from the command line, from Python, and from Claude Desktop.
+
 > Not affiliated with or endorsed by Fellow Industries. It uses commands Fellow doesn't publish, so
 > a firmware update could break it. Tested on a Stagg EKG Pro with firmware 1.2.28 (1.2.26 or newer
 > is needed).
