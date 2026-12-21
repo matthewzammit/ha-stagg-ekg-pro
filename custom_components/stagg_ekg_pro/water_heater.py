@@ -31,7 +31,6 @@ class StaggWaterHeater(StaggEntity, WaterHeaterEntity):
     _attr_name = None  # the device itself: "Stagg EKG Pro"
     _attr_precision = PRECISION_HALVES
     _attr_min_temp = TARGET_MIN_C
-    _attr_max_temp = TARGET_MAX_C
     _attr_operation_list = [OP_OFF, OP_HEAT]
     _attr_supported_features = (
         WaterHeaterEntityFeature.TARGET_TEMPERATURE
@@ -41,6 +40,17 @@ class StaggWaterHeater(StaggEntity, WaterHeaterEntity):
 
     def __init__(self, coordinator: StaggCoordinator) -> None:
         super().__init__(coordinator, "kettle")
+
+    @property
+    def max_temp(self) -> float:
+        """The kettle's own maximum: boiling at its altitude setting, such as 99.5 °C at 120 m."""
+        settings = self.coordinator.data.settings
+        return settings.max_target_c if settings else TARGET_MAX_C
+
+    @property
+    def _target_c(self) -> float:
+        # A target set on the kettle to "boil" can sit a fraction above the last half degree.
+        return min(self.coordinator.data.status.target_c, self.max_temp)
 
     @property
     def current_operation(self) -> str:
@@ -55,7 +65,7 @@ class StaggWaterHeater(StaggEntity, WaterHeaterEntity):
 
         @property
         def native_target_temperature(self) -> float | None:
-            return self.coordinator.data.status.target_c
+            return self._target_c
 
     else:
         _attr_temperature_unit = UnitOfTemperature.CELSIUS
@@ -66,7 +76,7 @@ class StaggWaterHeater(StaggEntity, WaterHeaterEntity):
 
         @property
         def target_temperature(self) -> float | None:
-            return self.coordinator.data.status.target_c
+            return self._target_c
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

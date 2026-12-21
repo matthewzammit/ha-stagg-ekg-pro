@@ -16,7 +16,8 @@ from stagg_ekg_pro.fake import FakeKettle
 
 from custom_components.stagg_ekg_pro.const import DOMAIN
 
-FAST_LIMITS = WatchdogLimits(max_rise_c_per_s=1000)  # the simulator heats 20x faster than real time
+# The simulator heats 20x faster than real time.
+FAST_LIMITS = WatchdogLimits(max_rise_c_per_s=1000, boil_window_s=0.5, boil_not_before_s=1.0)
 
 
 class FastKettle(Kettle):

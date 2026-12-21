@@ -175,7 +175,13 @@ class StaggCoordinator(DataUpdateCoordinator[KettleData]):
             self._finish(HEAT_ERROR, str(err))
         else:
             temp = result.status.temperature_c
-            if result.reached:
+            if result.boiled:
+                self._finish(
+                    HEAT_REACHED,
+                    f"Boiled at {temp:.1f} °C after {result.seconds:.0f} s and switched off.",
+                    water=result.water_estimate_l,
+                )
+            elif result.reached:
                 self._finish(
                     HEAT_REACHED,
                     f"Reached {temp:.1f} °C in {result.seconds:.0f} s.",

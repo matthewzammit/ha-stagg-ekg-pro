@@ -44,11 +44,11 @@ in your router is a good idea, although Home Assistant follows the kettle if its
 
 | Entity | What it does |
 |---|---|
-| **Stagg EKG Pro** (water heater) | On/off and target temperature (40-100 °C). Works with voice assistants and automations. |
+| **Stagg EKG Pro** (water heater) | On/off and target temperature, from 40 °C up to boiling at the altitude set on the kettle (99.5 °C at 120 m). Works with voice assistants and automations. |
 | Water temperature | Live, every few seconds. Empty while the kettle is off its base. |
 | State | Off, heating, pre-boiling, holding, no water, fault, updating firmware |
 | Water | `present`, `unknown` or `likely empty`: a best guess, since the kettle has no water sensor |
-| Last heat | How the last heat started from Home Assistant ended: reached target, switched off early, safety stop, refused, lost contact |
+| Last heat | How the last heat started from Home Assistant ended: reached target or boiled, switched off early, safety stop, refused, lost contact |
 | On base, Heating | Yes/no |
 | Hold time, Units, Clock display, Language | Kettle settings |
 | Chime volume, Altitude, Pre-boil | Kettle settings |

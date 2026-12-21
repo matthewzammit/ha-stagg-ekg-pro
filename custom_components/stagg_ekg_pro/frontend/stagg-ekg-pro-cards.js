@@ -477,7 +477,13 @@ class StaggKettleBrewCard extends KettleCardBase {
     const onBase = this._state("on_base")?.state !== "off";
     const active = kettle?.state === "heat";
     const target = kettle?.attributes.temperature;
-    const presets = parsePresets(this._config.presets, this._unit);
+    // The kettle's maximum depends on its altitude setting, so "100 Boil" becomes 99.5 at 120 m.
+    const max = kettle?.attributes.max_temp ?? Infinity;
+    const presets = parsePresets(this._config.presets, this._unit).map((p) => ({
+      ...p,
+      temperature: Math.min(p.temperature, max),
+    }));
+    const selected = (p) => Math.abs(p.temperature - target) < 0.3;
     const message = this._state("last_heat")?.attributes.message;
     const warning = !kettle
       ? ""
@@ -507,8 +513,8 @@ class StaggKettleBrewCard extends KettleCardBase {
         <div class="presets">
           ${presets
             .map(
-              (p, i) => `<button class="preset ${p.temperature === target ? "selected" : ""}" data-preset="${i}"
-                aria-pressed="${p.temperature === target}">
+              (p, i) => `<button class="preset ${selected(p) ? "selected" : ""}" data-preset="${i}"
+                aria-pressed="${selected(p)}">
                 ${escapeHtml(fmt(p.temperature, p.temperature % 1 ? 1 : 0))}°
                 ${p.name ? `<small>${escapeHtml(p.name)}</small>` : ""}
               </button>`
