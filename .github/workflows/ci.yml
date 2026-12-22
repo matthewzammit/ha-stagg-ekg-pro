@@ -26,7 +26,9 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.14"
-      - run: uv venv && uv pip install pytest-homeassistant-custom-component "stagg-ekg-pro==0.2.0" ruff
+      # habluetooth is held back: the test package patches a function that newer versions removed.
+      # Home Assistant 2026.12 itself uses 7.2.1.
+      - run: uv venv && uv pip install pytest-homeassistant-custom-component "habluetooth<8" "stagg-ekg-pro==0.2.0" ruff
       - run: uv run ruff check . && uv run ruff format --check .
       - run: uv run pytest -q
       - run: node --check custom_components/stagg_ekg_pro/frontend/stagg-ekg-pro-cards.js
